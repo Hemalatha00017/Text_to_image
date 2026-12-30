@@ -41,7 +41,7 @@ flowchart LR
 |---|---|
 | `NULLCLASS_tti_generation.ipynb` | The full pipeline: setup, data loading, models, training and image generation |
 | `Report.docx` | Project report: background, objectives, challenges and outcomes |
-| `requirements.txt` | Pinned package versions (see the note under [Installation](#installation)) |
+| `requirements.txt` | Pinned package versions, including CLIP |
 
 ## Installation
 
@@ -54,47 +54,17 @@ cd Text_to_image
 python3.10 -m venv .venv
 source .venv/bin/activate
 
-pip install torch==2.1.0 torchvision==0.16.0 datasets==2.14.5 huggingface_hub==0.19.4 \
-    numpy==1.26.0 pandas==2.1.1 matplotlib==3.8.0 Pillow==10.0.1 "pyarrow<15" \
-    git+https://github.com/openai/CLIP.git
+pip install -r requirements.txt
 pip install notebook
 ```
 
-> **Note:** `pip install -r requirements.txt` currently fails, because `transformers==4.35.0` and `huggingface_hub==0.19.4` need conflicting versions. The command above leaves out `transformers`, which the notebook does not use, and adds CLIP and a compatible `pyarrow`.
-
 ## Usage
 
-1. Start Jupyter with `jupyter notebook NULLCLASS_tti_generation.ipynb`, or upload the notebook to Kaggle and turn on the GPU and internet access. In the local environment above, skip the first cell, because it reinstalls packages without the pinned versions.
+1. Start Jupyter with `jupyter notebook NULLCLASS_tti_generation.ipynb`, or upload the notebook to Kaggle and turn on the GPU and internet access. The first cell installs the same package versions as `requirements.txt`, so you can skip it in the local environment above.
 2. In the second cell, set `HUGGINGFACE_TOKEN` to your own [Hugging Face token](https://huggingface.co/settings/tokens). Do not commit the token.
-3. Make the two changes below, which the notebook needs in order to run from start to finish.
-4. Run the cells in order. The first run downloads the CLIP weights and the COCO 2014 images, which take many gigabytes.
+3. Run the cells in order. The first run downloads the CLIP weights and the COCO 2014 images, which take many gigabytes.
 
-### Changes needed before running
-
-**Define `transform_dataset`.** The fourth cell calls this function, but the notebook does not define it. Add this above that call:
-
-```python
-image_transform = transforms.Compose([
-    transforms.Resize(64),
-    transforms.CenterCrop(64),
-    transforms.ToTensor(),
-    transforms.Normalize([0.5] * 3, [0.5] * 3),
-])
-
-def transform_dataset(example):
-    return {
-        "image": image_transform(example["image"].convert("RGB")),
-        "captions": [example["sentences"]["raw"]],
-    }
-```
-
-**Drop the last incomplete batch.** The training loop builds its prompts in groups of four, so it stops with a size error if the last batch is not a multiple of four:
-
-```python
-dataloader = DataLoader(dataset, batch_size=32, shuffle=True, drop_last=True, collate_fn=collate_fn)
-```
-
-For a quick trial, load a small part of the data with `split="train[:1%]"`. The full COCO archives are still downloaded.
+For a quick trial, change the `load_dataset` call in the third cell to use `split="train[:1%]"`. The full COCO archives are still downloaded.
 
 ### Generating an image
 
@@ -104,7 +74,7 @@ After training, change the prompt in the last cell and run it again:
 prompt = ["a beautiful landscape"]
 ```
 
-On Kaggle or a remote server, replace `generated_image.show()` with `display(generated_image)` or `generated_image.save("output.png")`.
+The image is shown in the notebook and saved as `output.png`.
 
 ## Limitations
 
