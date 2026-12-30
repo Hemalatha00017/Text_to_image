@@ -4,6 +4,13 @@ A PyTorch notebook that generates 64 × 64 RGB images from text prompts. A pretr
 
 This is a compact learning project. It shows how the parts of a text-conditioned image pipeline fit together, and it is not meant to produce photorealistic images.
 
+## Objectives
+
+- Build a text-conditioned image generation pipeline from end to end.
+- Use CLIP text embeddings to condition a GAN generator.
+- Load, preprocess and batch a large image and caption dataset efficiently with PyTorch.
+- Work with datasets and authentication on Hugging Face.
+
 ## How it works
 
 ```mermaid
@@ -39,8 +46,7 @@ flowchart LR
 
 | File | Description |
 |---|---|
-| `NULLCLASS_tti_generation.ipynb` | The full pipeline: setup, data loading, models, training and image generation |
-| `Report.docx` | Project report: background, objectives, challenges and outcomes |
+| `Text_to_Image_Generation.ipynb` | The full pipeline: setup, data loading, models, training and image generation |
 | `requirements.txt` | Pinned package versions, including CLIP |
 
 ## Installation
@@ -60,7 +66,7 @@ pip install notebook
 
 ## Usage
 
-1. Start Jupyter with `jupyter notebook NULLCLASS_tti_generation.ipynb`, or upload the notebook to Kaggle and turn on the GPU and internet access. The first cell installs the same package versions as `requirements.txt`, so you can skip it in the local environment above.
+1. Start Jupyter with `jupyter notebook Text_to_Image_Generation.ipynb`, or upload the notebook to Kaggle and turn on the GPU and internet access. The first cell installs the same package versions as `requirements.txt`, so you can skip it in the local environment above.
 2. In the second cell, set `HUGGINGFACE_TOKEN` to your own [Hugging Face token](https://huggingface.co/settings/tokens). Do not commit the token.
 3. Run the cells in order. The first run downloads the CLIP weights and the COCO 2014 images, which take many gigabytes.
 
@@ -75,6 +81,13 @@ prompt = ["a beautiful landscape"]
 ```
 
 The image is shown in the notebook and saved as `output.png`.
+
+## Challenges and solutions
+
+| Challenge | Solution |
+|---|---|
+| Type errors when batching images | A custom `collate_fn` converts each image to a tensor, skips invalid ones and tokenizes the captions |
+| Feeding CLIP embeddings to the generator | The 512-value text embedding is joined with the 100-value noise vector to form a single 612-value input |
 
 ## Limitations
 
